@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор персональных ссылок</title>
+<style>
+  body{ font-family: system-ui, sans-serif; max-width:640px; margin:30px auto; padding:0 16px; color:#2f3328; }
+  h1{ font-size:20px; }
+  p{ color:#555; line-height:1.5; }
+  textarea, input[type="text"]{
+    width:100%; font-family: inherit; font-size:14px; padding:10px; box-sizing:border-box;
+    border:1px solid #ccc; border-radius:8px;
+  }
+  textarea{ height:160px; margin-top:6px; }
+  label{ display:block; margin-top:18px; font-weight:bold; font-size:13px; }
+  button{
+    margin-top:18px; background:#6b7458; color:#fff; border:none; padding:10px 20px;
+    border-radius:8px; font-size:14px; cursor:pointer;
+  }
+  #output{ margin-top:24px; }
+  .row{ display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid #eee; }
+  .row span{ flex:1; font-size:13px; word-break:break-all; }
+  .row button{ margin:0; padding:6px 12px; font-size:12px; }
+</style>
+</head>
+<body>
+  <h1>Генератор персональных ссылок для гостей</h1>
+  <p>
+    Вставьте базовую ссылку на сайт-приглашение и список гостей (по одному ФИО на строку).
+    Инструмент соберёт для каждого гостя отдельную ссылку вида
+    <code>?guest=Имя+Фамилия</code> — открыв её, гость увидит своё имя в приветствии.
+    Эти ссылки можно разослать каждому гостю отдельно (WhatsApp/Telegram).
+  </p>
+
+  <label for="baseUrl">Базовая ссылка на сайт (после публикации на Vercel)</label>
+  <input type="text" id="baseUrl" placeholder="https://your-site.vercel.app/" value="https://your-site.vercel.app/">
+
+  <label for="names">Список гостей (по одному ФИО на строку)</label>
+  <textarea id="names" placeholder="Иван Иванов&#10;Азамат Асанов&#10;Гулипа Асанова"></textarea>
+
+  <button id="generate">Сгенерировать ссылки</button>
+
+  <div id="output"></div>
+
+<script>
+(function(){
+  "use strict";
+  document.getElementById("generate").addEventListener("click", function(){
+    var base = document.getElementById("baseUrl").value.trim().replace(/\/+$/, "");
+    var names = document.getElementById("names").value.split("\n").map(function(n){ return n.trim(); }).filter(Boolean);
+    var output = document.getElementById("output");
+    output.innerHTML = "";
+
+    names.forEach(function(name){
+      var url = base + "/?guest=" + encodeURIComponent(name);
+      var row = document.createElement("div");
+      row.className = "row";
+
+      var span = document.createElement("span");
+      span.textContent = name + " — " + url;
+
+      var btn = document.createElement("button");
+      btn.textContent = "Копировать";
+      btn.addEventListener("click", function(){
+        navigator.clipboard.writeText(url).then(function(){
+          btn.textContent = "Скопировано";
+          setTimeout(function(){ btn.textContent = "Копировать"; }, 1500);
+        });
+      });
+
+      row.appendChild(span);
+      row.appendChild(btn);
+      output.appendChild(row);
+    });
+
+    if (!names.length) {
+      output.textContent = "Добавьте хотя бы одно имя.";
+    }
+  });
+})();
+</script>
+</body>
+</html>

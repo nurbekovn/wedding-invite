@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>{{GROOM_NAME}} & {{BRIDE_NAME}} — приглашение на свадьбу</title>
+<style>
+  :root{
+    --olive-dark: #4a5240;
+    --olive: #6b7458;
+    --olive-light: #8a9272;
+    --cream: #f3ead9;
+    --cream-soft: #ece2cc;
+    --gold: #c9a66b;
+    --ink: #2f3328;
+    --radius: 18px;
+    --max-w: 460px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:var(--olive);
+    color:var(--cream);
+    font-family: "Georgia", "Times New Roman", serif;
+    overflow-x:hidden;
+  }
+  body.locked{ overflow:hidden; height:100vh; }
+  .page{
+    max-width: var(--max-w);
+    margin: 0 auto;
+    position:relative;
+    background: var(--olive);
+  }
+  img, svg{ display:block; max-width:100%; }
+
+  /* ---------- envelope intro ---------- */
+  #envelope{
+    position:fixed; inset:0; z-index:100;
+    background:var(--olive);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition: opacity .6s ease .5s, visibility .6s ease .5s;
+  }
+  #envelope.opened{ opacity:0; visibility:hidden; pointer-events:none; }
+  .flap{
+    position:absolute; left:50%; top:30%;
+    width:220px; height:160px;
+    background:var(--olive-dark);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform: translate(-50%, 0);
+    transition: transform .7s cubic-bezier(.6,0,.4,1);
+  }
+  #envelope.opened .flap{ transform: translate(-50%, -140px) rotate(2deg); opacity:.4; }
+  .seal{
+    position:relative; z-index:2;
+    width:100px; height:100px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--cream-soft), var(--gold) 70%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    transition: transform .5s ease;
+  }
+  #envelope.opened .seal{ transform: scale(0.4) translateY(40px); opacity:0; }
+  .seal svg{ width:52px; height:52px; }
+  .envelope-hint{
+    margin-top:28px; font-size:13px; letter-spacing:.12em; text-transform:uppercase;
+    color: var(--cream-soft); opacity:.8;
+  }
+
+  /* ---------- floating controls ---------- */
+  .controls{
+    position:fixed; top:18px; left:0; right:0; z-index:40;
+    max-width:var(--max-w); margin:0 auto;
+    display:flex; justify-content:space-between; padding:0 18px;
+    pointer-events:none;
+  }
+  .controls button{
+    pointer-events:auto;
+    background:rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.25);
+    color:var(--cream); border-radius:999px; width:44px; height:44px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .controls button svg{ width:20px; height:20px; }
+
+  section{ padding: 72px 28px; text-align:center; position:relative; }
+
+  .label-script{ font-size:14px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+
+  /* ---------- hero ---------- */
+  .hero .monogram{
+    font-size:64px; font-weight:400; letter-spacing:.05em;
+    color:var(--cream); margin:18px 0 6px;
+  }
+  .hero .names{ font-size:20px; color:var(--cream-soft); margin-bottom:18px; }
+  .hero .invite-line{ font-size:15px; line-height:1.7; color:var(--cream-soft); max-width:320px; margin:0 auto; }
+  .hero .date-big{ margin-top:28px; font-size:17px; letter-spacing:.14em; }
+
+  /* ---------- countdown ---------- */
+  .ring-wrap{ position:relative; width:220px; height:220px; margin:28px auto; }
+  .ring-wrap svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring-bg{ fill:none; stroke:rgba(255,255,255,.15); stroke-width:8; }
+  .ring-fg{ fill:none; stroke:var(--gold); stroke-width:8; stroke-linecap:round; transition: stroke-dashoffset 1s linear; }
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .countdown-grid{ display:flex; gap:14px; justify-content:center; }
+  .countdown-grid div{ text-align:center; }
+  .countdown-grid .num{ font-size:22px; color:var(--cream); }
+  .countdown-grid .unit{ font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--cream-soft); }
+
+  /* ---------- calendar ---------- */
+  .calendar{ background:rgba(0,0,0,.15); border-radius:var(--radius); padding:24px 18px; margin-top:22px; }
+  .calendar .month-title{ font-size:16px; letter-spacing:.14em; text-transform:uppercase; margin-bottom:16px; color:var(--gold); }
+  .cal-grid{ display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }
+  .cal-grid .dow{ font-size:10px; color:var(--cream-soft); opacity:.7; padding-bottom:4px; }
+  .cal-grid .day{ font-size:13px; padding:8px 0; border-radius:8px; color:var(--cream-soft); }
+  .cal-grid .day.wedding-day{ background:var(--gold); color:var(--olive-dark); font-weight:bold; }
+  .cal-grid .day.empty{ visibility:hidden; }
+
+  /* ---------- timeline ---------- */
+  .timeline{ margin-top:10px; text-align:left; display:flex; flex-direction:column; gap:22px; }
+  .timeline-item{ display:flex; gap:16px; align-items:flex-start; }
+  .timeline-item .time{ min-width:64px; font-size:16px; color:var(--gold); }
+  .timeline-item .what{ font-size:14px; line-height:1.5; color:var(--cream-soft); }
+
+  /* ---------- venue ---------- */
+  .venue-name{ font-size:20px; margin-top:12px; }
+  .venue-address{ font-size:14px; color:var(--cream-soft); margin-top:6px; }
+  .map-btn{
+    display:inline-block; margin-top:20px; padding:12px 26px;
+    border:1px solid var(--gold); color:var(--gold); text-decoration:none;
+    border-radius:999px; font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  }
+
+  /* ---------- rsvp ---------- */
+  .rsvp-form{ margin-top:22px; display:flex; flex-direction:column; gap:14px; text-align:left; }
+  .rsvp-form input[type="text"]{
+    background:transparent; border:none; border-bottom:1px solid var(--cream-soft);
+    color:var(--cream); font-size:15px; padding:10px 4px; font-family:inherit;
+  }
+  .rsvp-form input::placeholder{ color:var(--cream-soft); opacity:.6; }
+  .radio-group{ display:flex; flex-direction:column; gap:10px; }
+  .radio-group label{ display:flex; gap:10px; align-items:center; font-size:14px; color:var(--cream-soft); }
+  .rsvp-form button{
+    margin-top:6px; background:var(--gold); color:var(--olive-dark); border:none;
+    padding:13px; border-radius:999px; font-size:14px; letter-spacing:.1em; text-transform:uppercase;
+    cursor:pointer; font-family:inherit;
+  }
+  .rsvp-status{ font-size:13px; margin-top:8px; min-height:18px; color:var(--cream-soft); }
+
+  footer{ padding:40px 24px 60px; text-align:center; font-size:12px; letter-spacing:.08em; color:var(--cream-soft); opacity:.75; }
+
+  .deco{ opacity:.6; }
+  .deco-top{ margin:0 auto 10px; width:70px; }
+</style>
+</head>
+<body>
+
+<div id="envelope">
+  <div class="flap"></div>
+  <div class="seal">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 50 C18 40 8 30 8 20 C8 13 13 8 20 8 C25 8 29 11 32 16 C35 11 39 8 44 8 C51 8 56 13 56 20 C56 30 46 40 32 50Z" stroke="#4a5240" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="envelope-hint">Нажмите, чтобы открыть</div>
+</div>
+
+<div class="controls">
+  <button id="musicToggle" aria-label="Включить звук">
+    <svg id="musicIconOn" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12z"/></svg>
+  </button>
+  <button id="scrollHint" aria-label="Листать вниз">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </button>
+</div>
+
+<audio id="bgMusic" loop preload="none" src="{{MUSIC_FILE}}"></audio>
+
+<div class="page">
+
+  <section class="hero">
+    <div class="label-script">Приглашение на свадьбу</div>
+    <div class="monogram">{{GROOM_INITIAL}} &amp; {{BRIDE_INITIAL}}</div>
+    <div class="names">{{GROOM_NAME}} &amp; {{BRIDE_NAME}}</div>
+    <p class="invite-line">
+      <span id="greetingName">Дорогие родные и друзья!</span><br>
+      Приглашаем вас разделить с нами радость этого особенного дня
+      и стать свидетелями нашего счастья.
+    </p>
+    <div class="date-big">{{WEDDING_DATE_HUMAN}}</div>
+  </section>
+
+  <section class="countdown">
+    <div class="label-script">До торжества осталось</div>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 220 220">
+        <circle class="ring-bg" cx="110" cy="110" r="96"/>
+        <circle id="ringFg" class="ring-fg" cx="110" cy="110" r="96"/>
+      </svg>
+      <div class="ring-center">
+        <div class="countdown-grid">
+          <div><div class="num" id="cd-days">00</div><div class="unit">дней</div></div>
+          <div><div class="num" id="cd-hours">00</div><div class="unit">час</div></div>
+          <div><div class="num" id="cd-mins">00</div><div class="unit">мин</div></div>
+          <div><div class="num" id="cd-secs">00</div><div class="unit">сек</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="calendar-section">
+    <div class="label-script">Дата торжества</div>
+    <div class="calendar">
+      <div class="month-title" id="calMonthTitle"></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </section>
+
+  <section class="timeline-section">
+    <div class="label-script">Ход торжества</div>
+    <div class="timeline">
+      <div class="timeline-item"><div class="time">{{TIME_WELCOME}}</div><div class="what">Встреча гостей</div></div>
+      <div class="timeline-item"><div class="time">{{TIME_START}}</div><div class="what">Начало торжества</div></div>
+      <div class="timeline-item"><div class="time">{{TIME_FIRST_DANCE}}</div><div class="what">Первый танец молодожёнов</div></div>
+      <div class="timeline-item"><div class="time">{{TIME_CAKE}}</div><div class="what">Разрезание торта</div></div>
+      <div class="timeline-item"><div class="time">{{TIME_END}}</div><div class="what">Окончание торжества</div></div>
+    </div>
+  </section>
+
+  <section class="venue">
+    <div class="label-script">Место проведения</div>
+    <div class="venue-name">{{VENUE_NAME}}</div>
+    <div class="venue-address">{{VENUE_ADDRESS}}</div>
+    <a class="map-btn" href="{{MAP_LINK}}" target="_blank" rel="noopener">Посмотреть на карте</a>
+  </section>
+
+  <section class="rsvp">
+    <div class="label-script">Подтверждение присутствия</div>
+    <form class="rsvp-form" id="rsvpForm">
+      <input type="text" name="guestName" placeholder="Ваше имя (и имя супруга/и, если вместе)" required>
+      <div class="radio-group">
+        <label><input type="radio" name="attendance" value="Приду" checked> Приду</label>
+        <label><input type="radio" name="attendance" value="Приду с супругом/ой"> Приду с супругом/ой</label>
+        <label><input type="radio" name="attendance" value="Не смогу прийти"> Не смогу прийти</label>
+      </div>
+      <button type="submit">Отправить ответ</button>
+      <div class="rsvp-status" id="rsvpStatus"></div>
+    </form>
+  </section>
+
+  <footer>
+    {{GROOM_NAME}} &amp; {{BRIDE_NAME}} — {{WEDDING_DATE_HUMAN}}, {{VENUE_NAME}}, {{VENUE_ADDRESS}}
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ======== CONFIG — замените плейсхолдеры перед публикацией ======== */
+  var WEDDING_DATE = new Date("{{WEDDING_DATE_ISO}}"); // напр. "2026-09-25T18:00:00"
+  var GOOGLE_SCRIPT_URL = "{{GOOGLE_SCRIPT_URL}}"; // Web App URL из rsvp-apps-script.gs
+  var COUNTDOWN_WINDOW_DAYS = 30; // за сколько дней до даты кольцо начинает заполняться
+
+  /* ======== персонализация по гостю (?guest=Имя+Фамилия в ссылке) ======== */
+  var guestParam = new URLSearchParams(window.location.search).get("guest");
+  if (guestParam && guestParam.trim()) {
+    document.getElementById("greetingName").textContent = "Уважаемый(ая) " + guestParam.trim() + "!";
+  }
+
+  /* ======== envelope open ======== */
+  var envelope = document.getElementById("envelope");
+  var bgMusic = document.getElementById("bgMusic");
+  var musicToggle = document.getElementById("musicToggle");
+  var musicPlaying = false;
+
+  document.body.classList.add("locked");
+
+  envelope.addEventListener("click", function openEnvelope(){
+    envelope.classList.add("opened");
+    document.body.classList.remove("locked");
+    if (bgMusic.src && bgMusic.src.indexOf("{{") === -1) {
+      bgMusic.play().then(function(){
+        musicPlaying = true;
+      }).catch(function(){ /* автоплей может быть заблокирован браузером */ });
+    }
+    envelope.removeEventListener("click", openEnvelope);
+  });
+
+  musicToggle.addEventListener("click", function(){
+    if (!bgMusic.src || bgMusic.src.indexOf("{{") !== -1) return;
+    if (musicPlaying) { bgMusic.pause(); } else { bgMusic.play().catch(function(){}); }
+    musicPlaying = !musicPlaying;
+  });
+
+  document.getElementById("scrollHint").addEventListener("click", function(){
+    window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" });
+  });
+
+  /* ======== countdown ======== */
+  var ringFg = document.getElementById("ringFg");
+  var RADIUS = 96;
+  var CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+  ringFg.style.strokeDasharray = CIRCUMFERENCE.toFixed(2);
+
+  function pad(n){ return String(n).padStart(2, "0"); }
+
+  function tickCountdown(){
+    var now = new Date();
+    var diff = WEDDING_DATE - now;
+    if (diff < 0) diff = 0;
+
+    var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    var hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    var mins = Math.floor((diff / (1000 * 60)) % 60);
+    var secs = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("cd-days").textContent = days;
+    document.getElementById("cd-hours").textContent = pad(hours);
+    document.getElementById("cd-mins").textContent = pad(mins);
+    document.getElementById("cd-secs").textContent = pad(secs);
+
+    var windowMs = COUNTDOWN_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+    var progress = 1 - Math.min(diff, windowMs) / windowMs; // 0..1, растёт по мере приближения даты
+    var offset = CIRCUMFERENCE * (1 - progress);
+    ringFg.style.strokeDashoffset = offset.toFixed(2);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  /* ======== calendar grid ======== */
+  var MONTHS_RU = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+  var DOW_RU = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+
+  function buildCalendar(date){
+    var year = date.getFullYear();
+    var month = date.getMonth();
+    var firstDay = new Date(year, month, 1);
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var startOffset = (firstDay.getDay() + 6) % 7; // понедельник = 0
+
+    document.getElementById("calMonthTitle").textContent = MONTHS_RU[month] + " " + year;
+
+    var grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+
+    DOW_RU.forEach(function(d){
+      var el = document.createElement("div");
+      el.className = "dow";
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    for (var i = 0; i < startOffset; i++) {
+      var blank = document.createElement("div");
+      blank.className = "day empty";
+      grid.appendChild(blank);
+    }
+
+    for (var day = 1; day <= daysInMonth; day++) {
+      var cell = document.createElement("div");
+      cell.className = "day";
+      if (day === date.getDate()) cell.classList.add("wedding-day");
+      cell.textContent = day;
+      grid.appendChild(cell);
+    }
+  }
+  buildCalendar(WEDDING_DATE);
+
+  /* ======== RSVP submit ======== */
+  var rsvpForm = document.getElementById("rsvpForm");
+  var rsvpStatus = document.getElementById("rsvpStatus");
+
+  rsvpForm.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf("{{") !== -1) {
+      rsvpStatus.textContent = "Форма пока не подключена к таблице — см. CONTEXT.md.";
+      return;
+    }
+
+    var formData = new FormData(rsvpForm);
+    var payload = {
+      guestName: formData.get("guestName"),
+      attendance: formData.get("attendance"),
+      submittedAt: new Date().toISOString()
+    };
+
+    rsvpStatus.textContent = "Отправляем...";
+
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+      .then(function(){
+        rsvpStatus.textContent = "Спасибо! Ваш ответ получен.";
+        rsvpForm.reset();
+      })
+      .catch(function(){
+        rsvpStatus.textContent = "Не удалось отправить, попробуйте ещё раз.";
+      });
+  });
+
+})();
+</script>
+
+</body>
+</html>
