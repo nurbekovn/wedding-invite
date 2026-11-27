@@ -2,81 +2,140 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Генератор персональных ссылок</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ссылки для гостей</title>
 <style>
-  body{ font-family: system-ui, sans-serif; max-width:640px; margin:30px auto; padding:0 16px; color:#2f3328; }
-  h1{ font-size:20px; }
-  p{ color:#555; line-height:1.5; }
-  textarea, input[type="text"]{
-    width:100%; font-family: inherit; font-size:14px; padding:10px; box-sizing:border-box;
-    border:1px solid #ccc; border-radius:8px;
+  :root{ --olive:#6b7458; --olive-dark:#4a5240; --cream:#f3ead9; --ink:#2f3328; }
+  *{ box-sizing:border-box; }
+  body{
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width:520px; margin:0 auto; padding:24px 18px 60px;
+    color:var(--ink); background:#fff;
   }
-  textarea{ height:160px; margin-top:6px; }
-  label{ display:block; margin-top:18px; font-weight:bold; font-size:13px; }
-  button{
-    margin-top:18px; background:#6b7458; color:#fff; border:none; padding:10px 20px;
-    border-radius:8px; font-size:14px; cursor:pointer;
+  h1{ font-size:19px; margin-bottom:6px; }
+  p.hint{ color:#666; line-height:1.5; font-size:14px; margin-bottom:20px; }
+  label{ display:block; font-weight:bold; font-size:14px; margin-bottom:6px; }
+  textarea{
+    width:100%; font-family: inherit; font-size:16px; padding:12px; line-height:1.5;
+    border:1px solid #ccc; border-radius:10px; height:140px;
   }
-  #output{ margin-top:24px; }
-  .row{ display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid #eee; }
-  .row span{ flex:1; font-size:13px; word-break:break-all; }
-  .row button{ margin:0; padding:6px 12px; font-size:12px; }
+  .generate-btn{
+    width:100%; margin-top:14px; background:var(--olive); color:#fff; border:none;
+    padding:14px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;
+  }
+  .generate-btn:active{ background:var(--olive-dark); }
+  #output{ margin-top:26px; display:flex; flex-direction:column; gap:12px; }
+  .card{
+    border:1px solid #e3ddcf; border-radius:12px; padding:14px;
+    background:var(--cream);
+  }
+  .card .name{ font-weight:bold; font-size:15px; margin-bottom:10px; }
+  .card .actions{ display:flex; gap:8px; }
+  .card button{
+    flex:1; border:none; border-radius:8px; padding:10px; font-size:13px; cursor:pointer;
+  }
+  .btn-copy{ background:#e3ddcf; color:var(--ink); }
+  .btn-wa{ background:#25D366; color:#fff; font-weight:bold; }
+  .empty-msg{ color:#999; font-size:14px; }
+  details{ margin-top:22px; }
+  summary{ font-size:13px; color:#888; cursor:pointer; }
+  details input{
+    width:100%; margin-top:8px; font-size:13px; padding:8px; border:1px solid #ccc; border-radius:8px;
+  }
 </style>
 </head>
 <body>
-  <h1>Генератор персональных ссылок для гостей</h1>
-  <p>
-    Вставьте базовую ссылку на сайт-приглашение и список гостей (по одному ФИО на строку).
-    Инструмент соберёт для каждого гостя отдельную ссылку вида
-    <code>?guest=Имя+Фамилия</code> — открыв её, гость увидит своё имя в приветствии.
-    Эти ссылки можно разослать каждому гостю отдельно (WhatsApp/Telegram).
+  <h1>Ссылки-приглашения для гостей</h1>
+  <p class="hint">
+    Впишите гостей ниже (одно ФИО на строку) и нажмите «Сделать ссылки».
+    Для каждого появится своя ссылка — её можно сразу отправить в WhatsApp или скопировать.
+    Гость, открыв свою ссылку, увидит на сайте своё имя.
   </p>
 
-  <label for="baseUrl">Базовая ссылка на сайт (после публикации на Vercel)</label>
-  <input type="text" id="baseUrl" placeholder="https://your-site.vercel.app/" value="https://nurbekovn.github.io/wedding-invite/">
+  <label for="names">ФИО гостей (каждое с новой строки)</label>
+  <textarea id="names" placeholder="Иван Иванов&#10;Азамат Асанов&#10;Гулипа Асанова" autofocus></textarea>
 
-  <label for="names">Список гостей (по одному ФИО на строку)</label>
-  <textarea id="names" placeholder="Иван Иванов&#10;Азамат Асанов&#10;Гулипа Асанова"></textarea>
-
-  <button id="generate">Сгенерировать ссылки</button>
+  <button class="generate-btn" id="generate">Сделать ссылки</button>
 
   <div id="output"></div>
+
+  <details>
+    <summary>Адрес сайта (менять не нужно, если сайт не переезжал)</summary>
+    <input type="text" id="baseUrl" value="https://nurbekovn.github.io/wedding-invite/">
+  </details>
 
 <script>
 (function(){
   "use strict";
+  var namesEl = document.getElementById("names");
+  var output = document.getElementById("output");
+
   document.getElementById("generate").addEventListener("click", function(){
     var base = document.getElementById("baseUrl").value.trim().replace(/\/+$/, "");
-    var names = document.getElementById("names").value.split("\n").map(function(n){ return n.trim(); }).filter(Boolean);
-    var output = document.getElementById("output");
+    var names = namesEl.value.split("\n").map(function(n){ return n.trim(); }).filter(Boolean);
     output.innerHTML = "";
+
+    if (!names.length) {
+      output.innerHTML = '<div class="empty-msg">Впишите хотя бы одно имя выше.</div>';
+      return;
+    }
 
     names.forEach(function(name){
       var url = base + "/?guest=" + encodeURIComponent(name);
-      var row = document.createElement("div");
-      row.className = "row";
+      var waText = "Приглашаем вас на нашу свадьбу! Откройте, пожалуйста, персональное приглашение: " + url;
+      var waUrl = "https://wa.me/?text=" + encodeURIComponent(waText);
 
-      var span = document.createElement("span");
-      span.textContent = name + " — " + url;
+      var card = document.createElement("div");
+      card.className = "card";
 
-      var btn = document.createElement("button");
-      btn.textContent = "Копировать";
-      btn.addEventListener("click", function(){
-        navigator.clipboard.writeText(url).then(function(){
-          btn.textContent = "Скопировано";
-          setTimeout(function(){ btn.textContent = "Копировать"; }, 1500);
-        });
+      var nameEl = document.createElement("div");
+      nameEl.className = "name";
+      nameEl.textContent = name;
+
+      var actions = document.createElement("div");
+      actions.className = "actions";
+
+      var waBtn = document.createElement("button");
+      waBtn.className = "btn-wa";
+      waBtn.textContent = "Отправить в WhatsApp";
+      waBtn.addEventListener("click", function(){
+        window.open(waUrl, "_blank");
       });
 
-      row.appendChild(span);
-      row.appendChild(btn);
-      output.appendChild(row);
-    });
+      var copyBtn = document.createElement("button");
+      copyBtn.className = "btn-copy";
+      copyBtn.textContent = "Копировать ссылку";
+      copyBtn.addEventListener("click", function(){
+        function markCopied(){
+          copyBtn.textContent = "Скопировано";
+          setTimeout(function(){ copyBtn.textContent = "Копировать ссылку"; }, 1500);
+        }
+        function fallbackCopy(){
+          var temp = document.createElement("textarea");
+          temp.value = url;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(temp);
+          if (ok) { markCopied(); } else { window.prompt("Скопируйте ссылку вручную:", url); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
 
-    if (!names.length) {
-      output.textContent = "Добавьте хотя бы одно имя.";
-    }
+      actions.appendChild(waBtn);
+      actions.appendChild(copyBtn);
+      card.appendChild(nameEl);
+      card.appendChild(actions);
+      output.appendChild(card);
+    });
   });
 })();
 </script>
