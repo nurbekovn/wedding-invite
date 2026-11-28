@@ -5,144 +5,205 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Ссылки для гостей</title>
 <style>
-  :root{ --olive:#6b7458; --olive-dark:#4a5240; --cream:#f3ead9; --ink:#2f3328; }
+  :root{ --olive:#636b48; --olive-dark:#4f5738; --cream:#f7f0e4; --ink:#2f3328; }
   *{ box-sizing:border-box; }
   body{
     font-family: system-ui, -apple-system, sans-serif;
-    max-width:520px; margin:0 auto; padding:24px 18px 60px;
+    max-width:520px; margin:0 auto; padding:24px 16px 70px;
     color:var(--ink); background:#fff;
   }
-  h1{ font-size:19px; margin-bottom:6px; }
-  p.hint{ color:#666; line-height:1.5; font-size:14px; margin-bottom:20px; }
-  label{ display:block; font-weight:bold; font-size:14px; margin-bottom:6px; }
-  textarea{
-    width:100%; font-family: inherit; font-size:16px; padding:12px; line-height:1.5;
-    border:1px solid #ccc; border-radius:10px; height:140px;
+  h1{ font-size:20px; margin-bottom:6px; }
+  p.hint{ color:#666; line-height:1.5; font-size:14px; margin-bottom:18px; }
+  .head{ display:flex; gap:8px; font-size:12px; font-weight:bold; color:#777; margin-bottom:6px; padding-right:44px; }
+  .head span:first-child{ flex:1; }
+  .head span:last-child{ width:92px; }
+  .row{ display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+  .row input{
+    font-family:inherit; font-size:16px; padding:12px; border:1px solid #ccc; border-radius:10px; min-width:0;
+  }
+  .row input.nm{ flex:1; }
+  .row input.tb{ width:92px; text-align:center; }
+  .row input:focus{ outline:2px solid var(--olive); border-color:var(--olive); }
+  .row .del{
+    width:36px; height:44px; border:none; background:none; color:#aaa; font-size:22px; cursor:pointer;
+  }
+  .add-btn{
+    width:100%; margin-top:4px; background:#fff; color:var(--olive); border:1.5px dashed var(--olive);
+    padding:12px; border-radius:10px; font-size:15px; cursor:pointer;
   }
   .generate-btn{
     width:100%; margin-top:14px; background:var(--olive); color:#fff; border:none;
-    padding:14px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;
+    padding:15px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer;
   }
   .generate-btn:active{ background:var(--olive-dark); }
+  .generate-btn:disabled{ opacity:.6; }
   #output{ margin-top:26px; display:flex; flex-direction:column; gap:12px; }
-  .card{
-    border:1px solid #e3ddcf; border-radius:12px; padding:14px;
-    background:var(--cream);
-  }
-  .card .name{ font-weight:bold; font-size:15px; margin-bottom:10px; }
+  .card{ border:1px solid #e3ddcf; border-radius:12px; padding:14px; background:var(--cream); }
+  .card .name{ font-weight:bold; font-size:15px; }
+  .card .tbl{ font-size:13px; color:#777; margin-top:2px; }
+  .card .link{ font-size:14px; color:var(--olive-dark); margin:10px 0; word-break:break-all; }
   .card .actions{ display:flex; gap:8px; }
-  .card button{
-    flex:1; border:none; border-radius:8px; padding:10px; font-size:13px; cursor:pointer;
-  }
+  .card button{ flex:1; border:none; border-radius:8px; padding:11px; font-size:13px; cursor:pointer; }
   .btn-copy{ background:#e3ddcf; color:var(--ink); }
   .btn-wa{ background:#25D366; color:#fff; font-weight:bold; }
-  .empty-msg{ color:#999; font-size:14px; }
+  .msg{ color:#888; font-size:14px; }
   details{ margin-top:22px; }
   summary{ font-size:13px; color:#888; cursor:pointer; }
   details input{
     width:100%; margin-top:8px; font-size:13px; padding:8px; border:1px solid #ccc; border-radius:8px;
   }
+  details label{ display:flex; gap:8px; align-items:center; margin-top:10px; font-size:13px; color:#666; }
+  details label input{ width:auto; margin:0; }
 </style>
 </head>
 <body>
   <h1>Ссылки-приглашения для гостей</h1>
   <p class="hint">
-    Впишите гостей ниже — каждого с новой строки: <b>ФИО, номер стола, номер места</b>
-    (через запятую). Стол и место можно не указывать. Нажмите «Сделать ссылки» — для каждого
-    появится своя ссылка: её можно сразу отправить в WhatsApp или скопировать.
-    Гость, открыв ссылку, увидит на сайте своё имя, свой стол и своё место.
+    Впишите ФИО гостя и номер его стола (стол можно не указывать). Чтобы добавить ещё гостя — нажмите «+ Добавить гостя».
+    Потом «Сделать ссылки»: для каждого получится короткая личная ссылка, её можно сразу отправить в WhatsApp.
   </p>
 
-  <label for="names">Гости (ФИО, стол, место — каждый с новой строки)</label>
-  <textarea id="names" placeholder="Иван Иванов, 5, 3&#10;Азамат Асанов, 5, 4&#10;Гулипа Асанова, 7" autofocus></textarea>
-
-  <button class="generate-btn" id="generate">Сделать ссылки</button>
+  <div class="head"><span>ФИО гостя</span><span>Стол №</span></div>
+  <div id="rows"></div>
+  <button class="add-btn" id="add" type="button">+ Добавить гостя</button>
+  <button class="generate-btn" id="generate" type="button">Сделать ссылки</button>
 
   <div id="output"></div>
 
   <details>
-    <summary>Адрес сайта (менять не нужно, если сайт не переезжал)</summary>
+    <summary>Настройки (обычно менять не нужно)</summary>
     <input type="text" id="baseUrl" value="https://nurbekovn.github.io/wedding-invite/">
+    <label><input type="checkbox" id="shorten" checked> Делать ссылки короткими (через is.gd)</label>
   </details>
 
 <script>
 (function(){
   "use strict";
-  var namesEl = document.getElementById("names");
+  var rows = document.getElementById("rows");
   var output = document.getElementById("output");
+  var genBtn = document.getElementById("generate");
 
-  document.getElementById("generate").addEventListener("click", function(){
+  function addRow(focus){
+    var row = document.createElement("div");
+    row.className = "row";
+    var nm = document.createElement("input");
+    nm.type = "text"; nm.className = "nm"; nm.placeholder = "Например: Иван Иванов";
+    nm.autocomplete = "off";
+    var tb = document.createElement("input");
+    tb.type = "text"; tb.className = "tb"; tb.placeholder = "5"; tb.inputMode = "numeric";
+    tb.autocomplete = "off";
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", "Удалить");
+    del.addEventListener("click", function(){
+      if (rows.children.length > 1) rows.removeChild(row); else { nm.value = ""; tb.value = ""; }
+    });
+    nm.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); tb.focus(); } });
+    tb.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); addRow(true); } });
+    row.appendChild(nm); row.appendChild(tb); row.appendChild(del);
+    rows.appendChild(row);
+    if (focus) nm.focus();
+  }
+  addRow(false);
+  document.getElementById("add").addEventListener("click", function(){ addRow(true); });
+
+  function shorten(longUrl){
+    return fetch("https://is.gd/create.php?format=json&url=" + encodeURIComponent(longUrl))
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d && d.shorturl) return d.shorturl; throw new Error("no short"); });
+  }
+
+  function makeCard(name, table, url, note){
+    var waText = "Урматтуу " + name + "! Сизди үйлөнүү тоюбузга чакырабыз. Чакыруу: " + url;
+    var waUrl = "https://wa.me/?text=" + encodeURIComponent(waText);
+
+    var card = document.createElement("div");
+    card.className = "card";
+
+    var nameEl = document.createElement("div");
+    nameEl.className = "name"; nameEl.textContent = name;
+    card.appendChild(nameEl);
+
+    if (table) {
+      var tEl = document.createElement("div");
+      tEl.className = "tbl"; tEl.textContent = "Стол " + table;
+      card.appendChild(tEl);
+    }
+
+    var linkEl = document.createElement("div");
+    linkEl.className = "link"; linkEl.textContent = url;
+    card.appendChild(linkEl);
+
+    if (note) {
+      var n = document.createElement("div");
+      n.className = "msg"; n.textContent = note; n.style.marginBottom = "8px";
+      card.appendChild(n);
+    }
+
+    var actions = document.createElement("div");
+    actions.className = "actions";
+
+    var waBtn = document.createElement("button");
+    waBtn.className = "btn-wa"; waBtn.textContent = "Отправить в WhatsApp";
+    waBtn.addEventListener("click", function(){ window.open(waUrl, "_blank"); });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.className = "btn-copy"; copyBtn.textContent = "Копировать ссылку";
+    copyBtn.addEventListener("click", function(){
+      function markCopied(){
+        copyBtn.textContent = "Скопировано";
+        setTimeout(function(){ copyBtn.textContent = "Копировать ссылку"; }, 1500);
+      }
+      function fallbackCopy(){
+        var temp = document.createElement("textarea");
+        temp.value = url; temp.style.position = "fixed"; temp.style.opacity = "0";
+        document.body.appendChild(temp); temp.focus(); temp.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(temp);
+        if (ok) { markCopied(); } else { window.prompt("Скопируйте ссылку вручную:", url); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(markCopied, fallbackCopy);
+      } else { fallbackCopy(); }
+    });
+
+    actions.appendChild(waBtn); actions.appendChild(copyBtn);
+    card.appendChild(actions);
+    return card;
+  }
+
+  genBtn.addEventListener("click", function(){
     var base = document.getElementById("baseUrl").value.trim().replace(/\/+$/, "");
-    var names = namesEl.value.split("\n").map(function(n){ return n.trim(); }).filter(Boolean);
-    output.innerHTML = "";
+    var useShort = document.getElementById("shorten").checked;
+    var guests = [];
+    [].forEach.call(rows.children, function(row){
+      var name = row.querySelector(".nm").value.trim();
+      var table = row.querySelector(".tb").value.trim();
+      if (name) guests.push({ name: name, table: table });
+    });
 
-    if (!names.length) {
-      output.innerHTML = '<div class="empty-msg">Впишите хотя бы одно имя выше.</div>';
+    output.innerHTML = "";
+    if (!guests.length) {
+      output.innerHTML = '<div class="msg">Впишите хотя бы одно имя выше.</div>';
       return;
     }
 
-    names.forEach(function(line){
-      var parts = line.split(",").map(function(p){ return p.trim(); });
-      var name = parts[0];
-      var table = parts[1] || "";
-      var seat = parts[2] || "";
-      if (!name) return;
-      var url = base + "/?guest=" + encodeURIComponent(name);
-      if (table) url += "&table=" + encodeURIComponent(table);
-      if (seat) url += "&seat=" + encodeURIComponent(seat);
-      var waText = "Урматтуу " + name + "! Сизди үйлөнүү тоюбузга чакырабыз. Чакыруу: " + url;
-      var waUrl = "https://wa.me/?text=" + encodeURIComponent(waText);
+    genBtn.disabled = true;
+    genBtn.textContent = "Делаю ссылки…";
 
-      var card = document.createElement("div");
-      card.className = "card";
+    var jobs = guests.map(function(g){
+      var longUrl = base + "/?g=" + encodeURIComponent(g.name) + (g.table ? "&t=" + encodeURIComponent(g.table) : "");
+      if (!useShort) return Promise.resolve({ g: g, url: longUrl, note: "" });
+      return shorten(longUrl).then(
+        function(short){ return { g: g, url: short, note: "" }; },
+        function(){ return { g: g, url: longUrl, note: "Короткую ссылку сделать не удалось — это полная ссылка, она тоже работает." }; }
+      );
+    });
 
-      var nameEl = document.createElement("div");
-      nameEl.className = "name";
-      nameEl.textContent = name + (table ? "  ·  стол " + table : "") + (seat ? ", место " + seat : "");
-
-      var actions = document.createElement("div");
-      actions.className = "actions";
-
-      var waBtn = document.createElement("button");
-      waBtn.className = "btn-wa";
-      waBtn.textContent = "Отправить в WhatsApp";
-      waBtn.addEventListener("click", function(){
-        window.open(waUrl, "_blank");
-      });
-
-      var copyBtn = document.createElement("button");
-      copyBtn.className = "btn-copy";
-      copyBtn.textContent = "Копировать ссылку";
-      copyBtn.addEventListener("click", function(){
-        function markCopied(){
-          copyBtn.textContent = "Скопировано";
-          setTimeout(function(){ copyBtn.textContent = "Копировать ссылку"; }, 1500);
-        }
-        function fallbackCopy(){
-          var temp = document.createElement("textarea");
-          temp.value = url;
-          temp.style.position = "fixed";
-          temp.style.opacity = "0";
-          document.body.appendChild(temp);
-          temp.focus();
-          temp.select();
-          var ok = false;
-          try { ok = document.execCommand("copy"); } catch (e) {}
-          document.body.removeChild(temp);
-          if (ok) { markCopied(); } else { window.prompt("Скопируйте ссылку вручную:", url); }
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(markCopied, fallbackCopy);
-        } else {
-          fallbackCopy();
-        }
-      });
-
-      actions.appendChild(waBtn);
-      actions.appendChild(copyBtn);
-      card.appendChild(nameEl);
-      card.appendChild(actions);
-      output.appendChild(card);
+    Promise.all(jobs).then(function(results){
+      results.forEach(function(r){ output.appendChild(makeCard(r.g.name, r.g.table, r.url, r.note)); });
+      genBtn.disabled = false;
+      genBtn.textContent = "Сделать ссылки";
     });
   });
 })();

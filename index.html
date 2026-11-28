@@ -154,7 +154,7 @@
   .seat .who{margin:34px auto 0;max-width:420px;text-align:left;font-size:clamp(20px,6vw,25px);font-weight:300;padding-bottom:12px;border-bottom:1.5px solid rgba(247,240,228,.9);overflow-wrap:anywhere}
   .seat .who small{display:block;font-size:12px;opacity:.7;margin-bottom:6px;letter-spacing:.2em}
   .nums{display:flex;justify-content:center;gap:16px;margin-top:34px}
-  .num{flex:1;max-width:180px;border:1.5px solid rgba(247,240,228,.85);padding:20px 8px 18px}
+  .num{flex:1;max-width:200px;border:1.5px solid rgba(247,240,228,.85);padding:20px 8px 18px}
   .num b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(54px,17vw,76px);line-height:1}
   .num span{display:block;margin-top:10px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;font-weight:300}
 
@@ -347,12 +347,11 @@
 
   <!-- ======= table / seat ======= -->
   <section class="seat" id="seatSec" hidden>
-    <div class="sc reveal">Сиздин орун</div>
+    <div class="sc reveal">Сиздин стол</div>
     <p class="l reveal d1">Той күнү сизди<br>төмөнкү стол күтөт:</p>
     <div class="who reveal d1"><small>КОНОК</small><span id="seatGuest"></span></div>
     <div class="nums reveal d2">
-      <div class="num" id="tableBox"><b id="tableNum">—</b><span>стол</span></div>
-      <div class="num" id="seatBox"><b id="seatNum">—</b><span>орун</span></div>
+      <div class="num"><b id="tableNum">—</b><span>стол</span></div>
     </div>
   </section>
 
@@ -399,20 +398,16 @@
     { time:"17:00", text:"Конокторду<br>тосуп алуу", icon:"plate" }
   ];
 
-  /* ======== параметры из ссылки: ?guest=ФИО&table=5&seat=3 ======== */
+  /* ======== параметры из ссылки: ?g=ФИО&t=5 ======== */
   var qs = new URLSearchParams(window.location.search);
-  var guest = (qs.get("guest") || "").trim();
-  var table = (qs.get("table") || "").trim();
-  var seat  = (qs.get("seat")  || "").trim();
+  var guest = (qs.get("g") || qs.get("guest") || "").trim();
+  var table = (qs.get("t") || qs.get("table") || "").trim();
 
   if (guest) document.getElementById("guestLead").textContent = "Урматтуу " + guest + "!";
-  if (table || seat) {
+  if (table) {
     document.getElementById("seatSec").hidden = false;
     document.getElementById("seatGuest").textContent = guest || "—";
-    document.getElementById("tableNum").textContent = table || "—";
-    document.getElementById("seatNum").textContent = seat || "—";
-    if (!table) document.getElementById("tableBox").style.display = "none";
-    if (!seat)  document.getElementById("seatBox").style.display = "none";
+    document.getElementById("tableNum").textContent = table;
   }
 
   /* ======== конверт ======== */
