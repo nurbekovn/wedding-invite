@@ -47,13 +47,14 @@
 <body>
   <h1>Ссылки-приглашения для гостей</h1>
   <p class="hint">
-    Впишите гостей ниже (одно ФИО на строку) и нажмите «Сделать ссылки».
-    Для каждого появится своя ссылка — её можно сразу отправить в WhatsApp или скопировать.
-    Гость, открыв свою ссылку, увидит на сайте своё имя.
+    Впишите гостей ниже — каждого с новой строки: <b>ФИО, номер стола, номер места</b>
+    (через запятую). Стол и место можно не указывать. Нажмите «Сделать ссылки» — для каждого
+    появится своя ссылка: её можно сразу отправить в WhatsApp или скопировать.
+    Гость, открыв ссылку, увидит на сайте своё имя, свой стол и своё место.
   </p>
 
-  <label for="names">ФИО гостей (каждое с новой строки)</label>
-  <textarea id="names" placeholder="Иван Иванов&#10;Азамат Асанов&#10;Гулипа Асанова" autofocus></textarea>
+  <label for="names">Гости (ФИО, стол, место — каждый с новой строки)</label>
+  <textarea id="names" placeholder="Иван Иванов, 5, 3&#10;Азамат Асанов, 5, 4&#10;Гулипа Асанова, 7" autofocus></textarea>
 
   <button class="generate-btn" id="generate">Сделать ссылки</button>
 
@@ -80,8 +81,15 @@
       return;
     }
 
-    names.forEach(function(name){
+    names.forEach(function(line){
+      var parts = line.split(",").map(function(p){ return p.trim(); });
+      var name = parts[0];
+      var table = parts[1] || "";
+      var seat = parts[2] || "";
+      if (!name) return;
       var url = base + "/?guest=" + encodeURIComponent(name);
+      if (table) url += "&table=" + encodeURIComponent(table);
+      if (seat) url += "&seat=" + encodeURIComponent(seat);
       var waText = "Урматтуу " + name + "! Сизди үйлөнүү тоюбузга чакырабыз. Чакыруу: " + url;
       var waUrl = "https://wa.me/?text=" + encodeURIComponent(waText);
 
@@ -90,7 +98,7 @@
 
       var nameEl = document.createElement("div");
       nameEl.className = "name";
-      nameEl.textContent = name;
+      nameEl.textContent = name + (table ? "  ·  стол " + table : "") + (seat ? ", место " + seat : "");
 
       var actions = document.createElement("div");
       actions.className = "actions";
