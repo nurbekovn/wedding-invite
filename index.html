@@ -134,6 +134,8 @@
   .monogram small{font-size:.55em;margin:0 .06em;font-weight:500}
   .intro-card .tiny{font-family:var(--sans);font-size:5.2cqw;letter-spacing:.3em;color:var(--gold);margin-top:7cqw;text-transform:uppercase}
   .intro-card .ornament{width:24cqw;margin-top:5cqw;color:var(--gold)}
+  .guest-line{font-style:italic;font-weight:600;font-size:8.4cqw;line-height:1.15;color:var(--wine);margin-top:6cqw;max-width:100%;overflow-wrap:anywhere}
+  .guest-line:empty{display:none}
   #intro.opened .intro-card{transform:translate(-50%,-50%) scale(3.2) rotate(0);}
   #intro.opened .plate{transform:translate(-50%,-50%) scale(1.5);}
   #intro.opened .napkin{transform:translate(-50%,-50%) rotate(-2deg) scale(1.8);}
@@ -174,6 +176,8 @@
   .hero-date{font-weight:600;font-size:clamp(22px,6.4vw,28px);letter-spacing:.28em;color:var(--wine);margin-top:18px;}
   .hero-sub{font-family:var(--sans);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-top:10px;font-weight:500;}
   .hero-title{font-style:italic;font-weight:600;font-size:clamp(28px,8vw,36px);color:var(--rose);margin-top:26px;}
+  .hero-guest{margin-top:22px;font-weight:600;font-size:clamp(20px,6vw,25px);color:var(--wine);line-height:1.25}
+  .hero-guest:empty{display:none}
   .scroll-hint{
     position:absolute;bottom:26px;left:0;right:0;text-align:center;z-index:2;
     font-family:var(--sans);font-size:10px;letter-spacing:.3em;color:var(--wine);text-transform:uppercase;font-weight:500;
@@ -253,35 +257,10 @@
   .dress p{margin:12px auto 0;max-width:320px;font-size:20px;line-height:1.5;font-weight:500}
   .swatches{display:flex;justify-content:center;gap:12px;margin-top:22px}
   .swatches i{width:34px;height:34px;border-radius:50%;box-shadow:0 4px 10px rgba(120,60,40,.2),inset 0 0 0 3px rgba(255,255,255,.7)}
-  .hosts{padding:50px 24px 70px;text-align:center;background:linear-gradient(180deg,#fff3e0,var(--sage-soft))}
+  .hosts{padding:50px 24px 70px;text-align:center;background:linear-gradient(180deg,#fff3e0,var(--blush))}
   .hosts-names{display:flex;flex-direction:column;align-items:center;margin-top:20px;line-height:1.05}
   .hosts-names b{font-weight:700;font-size:44px}
   .hosts-names em{font-size:26px;color:var(--rose);margin:4px 0;font-style:italic}
-
-  /* ---------- rsvp ---------- */
-  .rsvp{padding:70px 22px 80px;text-align:center;background:linear-gradient(180deg,var(--sage-soft),var(--blush))}
-  .rsvp-lead{max-width:300px;margin:6px auto 0;font-size:19px;line-height:1.45;font-weight:500}
-  .rsvp form{margin:28px auto 0;max-width:360px;padding:28px 22px;background:#fff;border-radius:26px;border:1px solid #f0d9b5;box-shadow:0 18px 40px rgba(190,120,80,.16);text-align:left}
-  .rsvp label.l{display:block;font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:9px}
-  .rsvp input[type=text]{
-    width:100%;font:500 19px var(--serif);color:var(--ink);padding:14px 16px;border-radius:14px;
-    border:1.5px solid #ecd7b8;background:#fffcf6;outline:none;transition:border .2s,box-shadow .2s;
-  }
-  .rsvp input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(196,154,66,.18)}
-  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
-  .choice{position:relative}
-  .choice input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;height:100%}
-  .choice span{
-    display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:10px;border-radius:14px;
-    font-size:19px;font-weight:600;color:var(--wine);background:#fffcf6;border:1.5px solid #ecd7b8;transition:all .25s;
-  }
-  .choice input:checked + span{
-    color:#fff;border-color:transparent;background:linear-gradient(135deg,#f2a29c,#e0605f);box-shadow:0 8px 18px rgba(224,96,95,.4);
-  }
-  .choice input:focus-visible + span{outline:3px solid rgba(196,154,66,.5)}
-  .field{margin-bottom:22px}
-  .rsvp .btn{width:100%;margin-top:6px}
-  .status{margin-top:14px;min-height:22px;text-align:center;font-size:18px;font-weight:600;color:var(--wine)}
 
   /* ---------- footer ---------- */
   footer{
@@ -384,6 +363,7 @@
         <div class="monogram foil">Б<small>&amp;</small>Э</div>
         <svg class="ornament" viewBox="0 0 120 20"><use href="#orn"/></svg>
         <div class="tiny" data-t="inviteLabel">Чакыруу</div>
+        <div class="guest-line" id="introGuest"></div>
       </div>
     </div>
 
@@ -416,6 +396,7 @@
       <div class="hero-date">21 · 12 · 2026</div>
       <div class="hero-sub"><span data-t="weekday">Дүйшөмбү</span> · 17:00</div>
       <div class="hero-title" data-t="introTitle">Үйлөнүү тою</div>
+      <div class="hero-guest" id="heroGuest"></div>
     </div>
     <div class="scroll-hint"><span style="margin:0 0 0;font-size:10px;animation:none;color:inherit" data-t="scroll">Төмөн жылдырыңыз</span><span>⌄</span></div>
   </section>
@@ -486,27 +467,6 @@
     </div>
   </section>
 
-  <!-- ======= RSVP ======= -->
-  <section class="rsvp">
-    <h3 class="sec-title reveal" data-t="rsvpTitle">Келериңизди тастыктаңыз</h3>
-    <p class="rsvp-lead reveal d1" data-t="rsvpLead">Сураныч, жооп бериңиз — ошондо сиздерди татыктуу тосуп алабыз.</p>
-    <form id="rsvpForm" class="reveal d2" autocomplete="off">
-      <div class="field">
-        <label class="l" for="guestName" data-t="nameLabel">Атыңыз</label>
-        <input type="text" id="guestName" name="guestName" required maxlength="120">
-      </div>
-      <div class="field">
-        <label class="l" data-t="comeLabel">Тойго келе аласызбы?</label>
-        <div class="choices">
-          <label class="choice"><input type="radio" name="attendance" value="Келем" required><span data-t="yes">Келем</span></label>
-          <label class="choice"><input type="radio" name="attendance" value="Келе албайм"><span data-t="no">Келе албайм</span></label>
-        </div>
-      </div>
-      <button type="submit" class="btn" data-t="send">Жоопту жөнөтүү</button>
-      <div class="status" id="rsvpStatus" role="status" aria-live="polite"></div>
-    </form>
-  </section>
-
   <!-- ======= footer ======= -->
   <footer>
     <div class="eyebrow" data-t="withLove">Сүйүү менен</div>
@@ -523,7 +483,6 @@
 
   /* ======== CONFIG ======== */
   var WEDDING_DATE = new Date("2026-12-21T17:00:00");
-  var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzJujruPJZsp8GBHe_FLeWndIgEf0lTCHZQs430o1jKG94VCTSvJ8Kyd6khGXi6dr7Pg/exec";
   var MUSIC_SRC = ""; // сюда путь к озвучке/музыке, например "voice.mp3". Пусто — кнопка звука скрыта.
 
   /* ======== тексты (КЫР / РУС) ======== */
@@ -537,11 +496,8 @@
       venueLabel:"Той өтүүчү жай", restaurant:"Ресторан", address:"Жалал-Абад ш., Ак-Бата көчөсү, 6в", openMap:"Картадан ачуу",
       dressTitle:"Кийим үлгүсү", dressText:"Салтанаттуу кечеге ылайык, өзүңүзгө жаккан жана ыңгайлуу кийим менен келиңиз.",
       hostsLabel:"Той ээлери",
-      rsvpTitle:"Келериңизди тастыктаңыз", rsvpLead:"Сураныч, жооп бериңиз — ошондо сиздерди татыктуу тосуп алабыз.",
-      nameLabel:"Атыңыз", comeLabel:"Тойго келе аласызбы?", yes:"Келем", no:"Келе албайм", send:"Жоопту жөнөтүү",
       withLove:"Сүйүү менен",
       greetAll:"Урматтуу коноктор!", greetPersonal:"Урматтуу {name}!",
-      sending:"Жөнөтүлүүдө...", thanks:"Рахмат! Жообуңуз кабыл алынды.", fail:"Жөнөтүү мүмкүн болгон жок, кайра аракет кылыңыз.",
       monthTitle:"Декабрь 2026-жыл", dow:["ДШ","ШШ","ШР","БШ","ЖМ","ИШ","ЖК"], pageTitle:"Бегалы & Элнура — үйлөнүү тою"
     },
     ru: {
@@ -553,11 +509,8 @@
       venueLabel:"Место проведения", restaurant:"Ресторан", address:"г. Жалал-Абад, ул. Ак-Бата, 6в", openMap:"Открыть на карте",
       dressTitle:"Дресс-код", dressText:"Приходите в нарядной и удобной одежде, соответствующей торжеству.",
       hostsLabel:"Организаторы торжества",
-      rsvpTitle:"Подтвердите присутствие", rsvpLead:"Пожалуйста, дайте нам знать — так мы сможем достойно вас встретить.",
-      nameLabel:"Ваше имя", comeLabel:"Сможете ли вы прийти?", yes:"Приду", no:"Не смогу", send:"Отправить ответ",
       withLove:"С любовью",
       greetAll:"Дорогие родные и друзья!", greetPersonal:"Уважаемый(ая) {name}!",
-      sending:"Отправляем...", thanks:"Спасибо! Ваш ответ получен.", fail:"Не удалось отправить, попробуйте ещё раз.",
       monthTitle:"Декабрь 2026", dow:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"], pageTitle:"Бегалы & Элнура — приглашение на свадьбу"
     }
   };
@@ -568,7 +521,6 @@
   guestParam = guestParam && guestParam.trim() ? guestParam.trim() : "";
 
   var greetingEl = document.getElementById("greetingName");
-  var rsvpStatus = document.getElementById("rsvpStatus");
 
   function applyLang(l){
     lang = l;
@@ -579,20 +531,18 @@
       var k = el.getAttribute("data-t");
       if (d[k] !== undefined) el.textContent = d[k];
     });
+    document.getElementById("introGuest").textContent = guestParam;
+    document.getElementById("heroGuest").textContent = guestParam ? "✦ " + guestParam + " ✦" : "";
     greetingEl.textContent = guestParam ? d.greetPersonal.replace("{name}", guestParam) : d.greetAll;
     document.querySelectorAll(".lang-switch button").forEach(function(b){
       b.classList.toggle("active", b.getAttribute("data-lang") === l);
     });
     buildCalendar();
-    rsvpStatus.textContent = "";
     try { localStorage.setItem("wedding_lang", l); } catch(e){}
   }
   document.querySelectorAll(".lang-switch button").forEach(function(b){
     b.addEventListener("click", function(ev){ ev.stopPropagation(); applyLang(b.getAttribute("data-lang")); });
   });
-
-  /* ======== имя гостя в форме ======== */
-  if (guestParam) document.getElementById("guestName").value = guestParam;
 
   /* ======== intro ======== */
   var intro = document.getElementById("intro");
@@ -685,31 +635,6 @@
       grid.appendChild(c);
     }
   }
-
-  /* ======== RSVP ======== */
-  var rsvpForm = document.getElementById("rsvpForm");
-  rsvpForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var fd = new FormData(rsvpForm);
-    var payload = {
-      guestName: fd.get("guestName"),
-      attendance: fd.get("attendance"),
-      submittedAt: new Date().toISOString()
-    };
-    rsvpStatus.textContent = T[lang].sending;
-    fetch(GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    })
-      .then(function(r){
-        if (!r.ok) throw new Error("http " + r.status);
-        rsvpStatus.textContent = T[lang].thanks;
-        rsvpForm.reset();
-        if (guestParam) document.getElementById("guestName").value = guestParam;
-      })
-      .catch(function(){ rsvpStatus.textContent = T[lang].fail; });
-  });
 
   applyLang(lang);
   revealCheck();
